@@ -9,38 +9,33 @@ st.set_page_config(
     page_title="Quant Options & Volatility Engine",
     page_icon="📊",
     layout="wide",
-    initial_sidebar_state="auto"
+    initial_sidebar_state="collapsed"
 )
 
 # --- RESPONSIVE WHITE THEME & COLORFUL TYPOGRAPHY ---
 st.markdown("""
 <style>
-    /* Clean White Background & Dark Readable Text */
     .stApp {
         background-color: #FFFFFF !important;
         color: #0F172A !important;
     }
     .block-container {
-        padding-top: 1.2rem !important;
+        padding-top: 1.1rem !important;
         padding-bottom: 1.5rem !important;
         max-width: 1200px;
     }
-    /* Sidebar Light Styling */
-    section[data-testid="stSidebar"] {
-        background-color: #F8FAFC !important;
-        border-right: 1px solid #E2E8F0;
-    }
-    section[data-testid="stSidebar"] label, section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] span {
+    /* Crisp dark text on all labels and inputs */
+    label, p, span, .stRadio label {
         color: #0F172A !important;
-        font-weight: 500;
+        font-weight: 600 !important;
     }
-    /* Responsive Hero Banner */
+    /* Hero Banner */
     .hero-box {
         background: linear-gradient(135deg, #EFF6FF 0%, #F0FDF4 50%, #F5F3FF 100%);
         border: 1px solid #BFDBFE;
         border-radius: 14px;
-        padding: 18px 22px;
-        margin-bottom: 16px;
+        padding: 16px 20px;
+        margin-bottom: 14px;
         box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     }
     .hero-title {
@@ -53,8 +48,8 @@ st.markdown("""
     .hero-sub {
         color: #334155 !important;
         font-size: clamp(12px, 1.5vw, 14px);
-        margin-top: 6px;
-        font-weight: 500;
+        margin-top: 4px;
+        font-weight: 500 !important;
     }
     /* Responsive KPI Grid (6 cols on PC, 2 cols on Phone) */
     .kpi-grid {
@@ -88,7 +83,6 @@ st.markdown("""
         font-size: 20px;
         font-weight: 800;
     }
-    /* Section Header */
     .sec-header {
         font-size: 16px;
         font-weight: 700;
@@ -100,6 +94,12 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+# --- SESSION STATE FOR WORKING PRESET BUTTONS ---
+if "spot_val" not in st.session_state:
+    st.session_state.spot_val = 500.0
+if "strike_val" not in st.session_state:
+    st.session_state.strike_val = 500.0
+
 # --- HERO TITLE ---
 st.markdown("""
 <div class="hero-box">
@@ -108,22 +108,40 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# --- SIDEBAR PARAMETERS ---
-st.sidebar.markdown("### ⚙️ Contract Parameters")
-opt_type = st.sidebar.radio("Contract Type", ["call", "put"], horizontal=True)
-S = st.sidebar.number_input("Spot Price ($)", min_value=1.0, value=500.0, step=5.0)
-K = st.sidebar.number_input("Strike Price ($)", min_value=1.0, value=500.0, step=5.0)
-days = st.sidebar.slider("Days to Expiration (DTE)", 1, 365, 30)
-r = st.sidebar.slider("Risk-Free Rate (%)", 0.0, 10.0, 4.5, step=0.1) / 100.0
-sigma = st.sidebar.slider("Implied Volatility (%)", 5.0, 150.0, 20.0, step=0.5) / 100.0
+# --- MAIN SCREEN CONTRACT INPUTS (VISIBLE ON BOTH PHONE & PC) ---
+st.markdown('<div class="sec-header">⚙️ Configure Option Contract</div>', unsafe_allow_html=True)
 
-col_b1, col_b2, col_b3 = st.sidebar.columns(3)
-if col_b1.button("OTM"):
-    K = S * 1.05 if opt_type == "call" else S * 0.95
-if col_b2.button("ATM"):
-    K = S
-if col_b3.button("ITM"):
-    K = S * 0.95 if opt_type == "call" else S * 1.05
+c1, c2, c3, c4, c5, c6 = st.columns([1.1, 1, 1, 1, 1, 1])
+
+with c1:
+    opt_type = st.radio("Option Type", ["Call", "Put"], horizontal=True).lower()
+
+with c2:
+    S = st.number_input("Spot Price ($)", min_value=1.0, key="spot_val", step=5.0)
+
+with c3:
+    K = st.number_input("Strike Price ($)", min_value=1.0, key="strike_val", step=5.0)
+
+with c4:
+    days = st.number_input("Expiry (Days)", min_value=1, max_value=730, value=30, step=1)
+
+with c5:
+    sigma = st.number_input("Volatility (%)", min_value=1.0, max_value=200.0, value=20.0, step=1.0) / 100.0
+
+with c6:
+    r = st.number_input("Risk-Free Rate (%)", min_value=0.0, max_value=15.0, value=4.5, step=0.25) / 100.0
+
+# Quick Moneyness Buttons (Instant Strike Update)
+b1, b2, b3, _ = st.columns([1, 1, 1, 5])
+if b1.button("📉 OTM Strike", use_container_width=True):
+    st.session_state.strike_val = round(S * 1.05 if opt_type == "call" else S * 0.95, 2)
+    st.rerun()
+if b2.button("🎯 ATM Strike", use_container_width=True):
+    st.session_state.strike_val = round(S, 2)
+    st.rerun()
+if b3.button("📈 ITM Strike", use_container_width=True):
+    st.session_state.strike_val = round(S * 0.95 if opt_type == "call" else S * 1.05, 2)
+    st.rerun()
 
 # --- COMPUTE PRICE & GREEKS ---
 T = days / 365.0
@@ -132,7 +150,7 @@ price = engine.price(opt_type)
 greeks = engine.greeks(opt_type)
 
 # --- SECTION 1: RESPONSIVE COLORFUL KPI CARDS ---
-st.markdown('<div class="sec-header">1. Analytical Valuation & Risk Sensitivities (Greeks)</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-header">1. {opt_type.upper()} Option Valuation & Risk Sensitivities (Greeks)</div>', unsafe_allow_html=True)
 
 st.markdown(f"""
 <div class="kpi-grid">
@@ -221,22 +239,12 @@ with col_right:
                 hist = ticker.history(period="3mo")
                 hist["Log_Ret"] = np.log(hist["Close"] / hist["Close"].shift(1))
                 realized_vol = hist["Log_Ret"].std() * np.sqrt(252) * 100
-                calls = ticker.option_chain(selected_exp).calls
-                filtered = calls[(calls["strike"] >= spot_price * 0.85) & (calls["strike"] <= spot_price * 1.15)].copy()
+                chain = ticker.option_chain(selected_exp)
+                opt_df = chain.calls if opt_type == "call" else chain.puts
+                filtered = opt_df[(opt_df["strike"] >= spot_price * 0.85) & (opt_df["strike"] <= spot_price * 1.15)].copy()
                 if not filtered.empty:
                     live_loaded = True
                     strikes_plot = filtered["strike"]
                     iv_plot = filtered["impliedVolatility"] * 100
                     rv_plot = realized_vol
                     spot_plot = spot_price
-                    caption_txt = f"🟢 Live {ticker_symbol} | Spot: ${spot_price:.2f} | 30D RV: {realized_vol:.1f}%"
-        except Exception:
-            live_loaded = False
-
-    if not live_loaded:
-        c_in2.selectbox("Expiration:", ["30D Benchmark"])
-        spot_plot = S
-        rv_plot = (sigma * 100) * 0.85
-        strikes_plot = np.linspace(S * 0.85, S * 1.15, 25)
-        moneyness = strikes_plot / S
-        iv_plot = (sigma * 100) - 35 * (moneyness - 1.0) + 140 * ((moneyness - 1.0) ** 2)
