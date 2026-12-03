@@ -222,12 +222,7 @@ with col_left:
             legend=dict(orientation="h", y=1.12, x=0)
         )
         st.plotly_chart(fig_greeks, use_container_width=True)
-
-with col_right:
-    st.markdown('<div class="sec-header">3. Implied Volatility Skew & Risk Premium</div>', unsafe_allow_html=True)
-    c_in1, c_in2 = st.columns([1.3, 1])
-    ticker_symbol = c_in1.text_input("Ticker (SPY, QQQ, NVDA):", value="SPY").upper()
-
+        
 with col_right:
     st.markdown('<div class="sec-header">3. Implied Volatility Skew & Risk Premium</div>', unsafe_allow_html=True)
     c_in1, c_in2 = st.columns([1.3, 1])
