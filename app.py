@@ -4,8 +4,6 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 from black_scholes import BlackScholesEngine
-import plotly.graph_objects as go
-from src.black_scholes import BlackScholesEngine
 
 
 st.set_page_config(page_title="Quant Options & Volatility Engine", layout="wide")
