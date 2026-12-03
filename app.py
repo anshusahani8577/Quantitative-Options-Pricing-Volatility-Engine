@@ -228,7 +228,7 @@ with col_right:
     c_in1, c_in2 = st.columns([1.3, 1])
     ticker_symbol = c_in1.text_input("Ticker (SPY, QQQ, NVDA):", value="SPY").upper()
 
-   with col_right:
+with col_right:
     st.markdown('<div class="sec-header">3. Implied Volatility Skew & Risk Premium</div>', unsafe_allow_html=True)
     c_in1, c_in2 = st.columns([1.3, 1])
     ticker_symbol = c_in1.text_input("Ticker (SPY, QQQ, NVDA):", value="SPY").upper()
