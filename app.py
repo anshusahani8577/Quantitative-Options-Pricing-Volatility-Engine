@@ -3,15 +3,7 @@ import yfinance as yf
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from src.black_scholes import BlackScholesEngine
-import sys
-import os
-sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
-
-import streamlit as st
-import yfinance as yf
-import numpy as np
-import pandas as pd
+from black_scholes import BlackScholesEngine
 import plotly.graph_objects as go
 from src.black_scholes import BlackScholesEngine
 
