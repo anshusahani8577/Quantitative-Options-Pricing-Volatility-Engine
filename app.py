@@ -7,7 +7,7 @@ from black_scholes import BlackScholesEngine
 
 st.set_page_config(
     page_title="Quant Options & Volatility Engine",
-    page_icon="F&O",
+    page_icon="📊",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -20,11 +20,10 @@ st.markdown("""
         color: #0F172A !important;
     }
     .block-container {
-        padding-top: 1.1rem !important;
+        padding-top: 2.2rem !important;
         padding-bottom: 1.5rem !important;
         max-width: 1200px;
     }
-    /* Crisp dark text on all labels and inputs */
     label, p, span, .stRadio label {
         color: #0F172A !important;
         font-weight: 600 !important;
@@ -34,21 +33,21 @@ st.markdown("""
         background: linear-gradient(135deg, #EFF6FF 0%, #F0FDF4 50%, #F5F3FF 100%);
         border: 1px solid #BFDBFE;
         border-radius: 14px;
-        padding: 16px 20px;
-        margin-bottom: 14px;
+        padding: 18px 22px;
+        margin-bottom: 16px;
         box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     }
     .hero-title {
         font-size: clamp(20px, 3vw, 28px);
         font-weight: 800;
         color: #1D4ED8 !important;
-        line-height: 1.25;
+        line-height: 1.3;
         margin: 0;
     }
     .hero-sub {
         color: #334155 !important;
         font-size: clamp(12px, 1.5vw, 14px);
-        margin-top: 4px;
+        margin-top: 6px;
         font-weight: 500 !important;
     }
     /* Responsive KPI Grid (6 cols on PC, 2 cols on Phone) */
@@ -87,7 +86,7 @@ st.markdown("""
         font-size: 16px;
         font-weight: 700;
         color: #0F172A !important;
-        margin: 12px 0 10px 0;
+        margin: 14px 0 10px 0;
         border-left: 4px solid #2563EB;
         padding-left: 10px;
     }
@@ -131,7 +130,7 @@ with c5:
 with c6:
     r = st.number_input("Risk-Free Rate (%)", min_value=0.0, max_value=15.0, value=4.5, step=0.25) / 100.0
 
-# Quick Moneyness Buttons (Instant Strike Update)
+# Quick Moneyness Buttons
 b1, b2, b3, _ = st.columns([1, 1, 1, 5])
 if b1.button("📉 OTM Strike", use_container_width=True):
     st.session_state.strike_val = round(S * 1.05 if opt_type == "call" else S * 0.95, 2)
@@ -181,7 +180,7 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# --- SECTION 2: RESPONSIVE CHARTS ---
+# --- SECTION 2 & 3: RESPONSIVE CHARTS ---
 col_left, col_right = st.columns(2)
 
 spot_range = np.linspace(S * 0.75, S * 1.25, 80)
@@ -222,7 +221,7 @@ with col_left:
             legend=dict(orientation="h", y=1.12, x=0)
         )
         st.plotly_chart(fig_greeks, use_container_width=True)
-        
+
 with col_right:
     st.markdown('<div class="sec-header">3. Implied Volatility Skew & Risk Premium</div>', unsafe_allow_html=True)
     c_in1, c_in2 = st.columns([1.3, 1])
@@ -248,40 +247,3 @@ with col_right:
                     iv_plot = filtered["impliedVolatility"] * 100
                     rv_plot = realized_vol
                     spot_plot = spot_price
-                    caption_txt = f"🟢 Live {ticker_symbol} ({opt_type.upper()}) | Spot: ${spot_price:.2f} | 30D RV: {realized_vol:.1f}%"
-        except Exception:
-            live_loaded = False
-
-    if not live_loaded:
-        c_in2.selectbox("Expiration:", ["30D Benchmark"])
-        spot_plot = S
-        rv_plot = (sigma * 100) * 0.85
-        strikes_plot = np.linspace(S * 0.85, S * 1.15, 25)
-        moneyness = strikes_plot / S
-        iv_plot = (sigma * 100) - 35 * (moneyness - 1.0) + 140 * ((moneyness - 1.0) ** 2)
-        caption_txt = f"🔵 Calibrated Skew Model | Spot: ${S:.2f} | 30D RV: {rv_plot:.1f}%"
-
-    fig_iv = go.Figure()
-    fig_iv.add_trace(go.Scatter(
-        x=strikes_plot,
-        y=iv_plot,
-        mode="lines+markers",
-        name="Implied Vol (%)",
-        line=dict(color="#4F46E5", width=3),
-        marker=dict(size=6, color="#2563EB"),
-        fill="tozeroy",
-        fillcolor="rgba(79, 70, 229, 0.10)"
-    ))
-    fig_iv.add_hline(y=rv_plot, line_dash="dash", line_color="#059669", annotation_text=f"RV {rv_plot:.1f}%")
-    fig_iv.add_vline(x=spot_plot, line_dash="dot", line_color="#D97706")
-    fig_iv.update_layout(
-        title=dict(text=caption_txt, font=dict(size=12, color="#1E293B")),
-        paper_bgcolor="#FFFFFF",
-        plot_bgcolor="#F8FAFC",
-        font=dict(color="#0F172A", size=11),
-        xaxis=dict(title="Strike ($)", gridcolor="#E2E8F0"),
-        yaxis=dict(title="Annualized Vol (%)", gridcolor="#E2E8F0"),
-        height=290,
-        margin=dict(l=10, r=10, t=35, b=10)
-    )
-    st.plotly_chart(fig_iv, use_container_width=True)
