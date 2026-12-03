@@ -228,6 +228,11 @@ with col_right:
     c_in1, c_in2 = st.columns([1.3, 1])
     ticker_symbol = c_in1.text_input("Ticker (SPY, QQQ, NVDA):", value="SPY").upper()
 
+   with col_right:
+    st.markdown('<div class="sec-header">3. Implied Volatility Skew & Risk Premium</div>', unsafe_allow_html=True)
+    c_in1, c_in2 = st.columns([1.3, 1])
+    ticker_symbol = c_in1.text_input("Ticker (SPY, QQQ, NVDA):", value="SPY").upper()
+
     live_loaded = False
     if ticker_symbol:
         try:
@@ -248,3 +253,40 @@ with col_right:
                     iv_plot = filtered["impliedVolatility"] * 100
                     rv_plot = realized_vol
                     spot_plot = spot_price
+                    caption_txt = f"🟢 Live {ticker_symbol} ({opt_type.upper()}) | Spot: ${spot_price:.2f} | 30D RV: {realized_vol:.1f}%"
+        except Exception:
+            live_loaded = False
+
+    if not live_loaded:
+        c_in2.selectbox("Expiration:", ["30D Benchmark"])
+        spot_plot = S
+        rv_plot = (sigma * 100) * 0.85
+        strikes_plot = np.linspace(S * 0.85, S * 1.15, 25)
+        moneyness = strikes_plot / S
+        iv_plot = (sigma * 100) - 35 * (moneyness - 1.0) + 140 * ((moneyness - 1.0) ** 2)
+        caption_txt = f"🔵 Calibrated Skew Model | Spot: ${S:.2f} | 30D RV: {rv_plot:.1f}%"
+
+    fig_iv = go.Figure()
+    fig_iv.add_trace(go.Scatter(
+        x=strikes_plot,
+        y=iv_plot,
+        mode="lines+markers",
+        name="Implied Vol (%)",
+        line=dict(color="#4F46E5", width=3),
+        marker=dict(size=6, color="#2563EB"),
+        fill="tozeroy",
+        fillcolor="rgba(79, 70, 229, 0.10)"
+    ))
+    fig_iv.add_hline(y=rv_plot, line_dash="dash", line_color="#059669", annotation_text=f"RV {rv_plot:.1f}%")
+    fig_iv.add_vline(x=spot_plot, line_dash="dot", line_color="#D97706")
+    fig_iv.update_layout(
+        title=dict(text=caption_txt, font=dict(size=12, color="#1E293B")),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#F8FAFC",
+        font=dict(color="#0F172A", size=11),
+        xaxis=dict(title="Strike ($)", gridcolor="#E2E8F0"),
+        yaxis=dict(title="Annualized Vol (%)", gridcolor="#E2E8F0"),
+        height=290,
+        margin=dict(l=10, r=10, t=35, b=10)
+    )
+    st.plotly_chart(fig_iv, use_container_width=True)
