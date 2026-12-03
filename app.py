@@ -7,7 +7,7 @@ from black_scholes import BlackScholesEngine
 
 st.set_page_config(
     page_title="Quant Options & Volatility Engine",
-    page_icon="📊",
+    page_icon="F&O",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
