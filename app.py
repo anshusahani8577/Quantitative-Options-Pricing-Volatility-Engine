@@ -228,14 +228,27 @@ with col_right:
         iv_plot = (sigma * 100) - 35 * (moneyness - 1.0) + 140 * ((moneyness - 1.0) ** 2)
         caption_txt = f"🔵 Calibrated Equity Skew Model | Spot: ${S:.2f} | 30D RV: {rv_plot:.1f}%"
 
-    fig_iv = go.Figure()
+        fig_iv = go.Figure()
     fig_iv.add_trace(go.Scatter(
-        x=strikes_plot, y=iv_plot, mode="lines+markers", name="Implied Vol (%)",
-        line=dict(color="#818CF8", width=3), marker=dict(size=6, color="#38BDF8"),
-        fill="tozeroy", fillcolor="rgba(129, 140, 248, 0.15)"
+        x=strikes_plot,
+        y=iv_plot,
+        mode="lines+markers",
+        name="Implied Vol (%)",
+        line=dict(color="#818CF8", width=3),
+        marker=dict(size=6, color="#38BDF8"),
+        fill="tozeroy",
+        fillcolor="rgba(129, 140, 248, 0.15)"
     ))
     fig_iv.add_hline(y=rv_plot, line_dash="dash", line_color="#10B981", annotation_text=f"RV {rv_plot:.1f}%")
     fig_iv.add_vline(x=spot_plot, line_dash="dot", line_color="#F59E0B")
     fig_iv.update_layout(
         title=dict(text=caption_txt, font=dict(size=12, color="#CBD5E1")),
-        paper_bgcolor="#131B2E", plot_bgcolor="#0B0F19", font=dict(color="#F8FAFC", size=11),
+        paper_bgcolor="#131B2E",
+        plot_bgcolor="#0B0F19",
+        font=dict(color="#F8FAFC", size=11),
+        xaxis_title="Strike ($)",
+        yaxis_title="Annualized Vol (%)",
+        height=280,
+        margin=dict(l=10, r=10, t=32, b=10)
+    )
+    st.plotly_chart(fig_iv, use_container_width=True)
